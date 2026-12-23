@@ -43,7 +43,9 @@ Kinds: `article`, `clipping`, `essay`, `essay_collection`, `nonfiction`, `novel`
 
 Formats: `kindle`, `ebook`, `paperback`, `hardcover`.
 
-An author's note has `kind: person`, `person_kind: author`, `first_name` and `last_name`, and embeds a table of that author's works from `Authorables.base` (see [Vault setup](#vault-setup)).
+An author's note has `first_name` and `last_name`, and embeds a table of that author's works from `Authorables.base` (see [Vault setup](#vault-setup)). It is marked `kind: person` with `person_kind: author`, or simply `kind: author`, depending on a [setting](#settings).
+
+The folder names above are the defaults; each can be changed in the settings.
 
 ### Fetch cover
 
@@ -79,13 +81,26 @@ Build a Shortcut with three actions:
 
 Run it, scan the barcode on the back of a book, and the form opens prefilled.
 
-## Vault setup
+## Settings
 
-The folder names `authorables`, `people` and `attachments` are fixed; the plugin creates them as needed.
+Each vault has its own, under Settings → Authorables.
+
+| Setting | Default | What it decides |
+|---|---|---|
+| Authorables folder | `authorables` | Where new authorable notes go |
+| Authors folder | `people` | Where a note is created for an author who has none |
+| Covers folder | `attachments` | Where fetched cover images are saved |
+| Author notes | A person who is an author | How a new author note is marked: `kind: person` with `person_kind: author`, or `kind: author` |
+
+The defaults suit a vault where authors sit among other people. For a vault that holds only books and their authors, `authors`, `covers` and `kind: author` read better.
+
+The plugin creates a folder the first time it needs it. Changing a setting affects new notes only.
+
+## Vault setup
 
 ### `Authorables.base`
 
-Author notes embed the `this_author` view of a base named `Authorables.base`, so put this file at the root of the vault. It also gives you a wall of covers, what you are reading now, and a table of everything with its reading status.
+Author notes embed the `this_author` view of a base named `Authorables.base`, so put this file at the root of the vault. It also gives you a wall of covers, what you are reading now, and a table of everything.
 
 ```yaml
 filters:
@@ -96,10 +111,7 @@ filters:
 formulas:
   last_started: list(started_on).filter(value).reduce(if(acc == null || date(value) > acc, date(value), acc), null)
   last_finished: list(finished_on).filter(value).reduce(if(acc == null || date(value) > acc, date(value), acc), null)
-  status: if(formula.last_started != null && (formula.last_finished == null || formula.last_finished < formula.last_started), "reading", if(formula.last_finished != null, "finished", "unread"))
 properties:
-  formula.status:
-    displayName: status
   formula.last_started:
     displayName: last started
   formula.last_finished:
@@ -116,7 +128,7 @@ views:
     name: reading
     filters:
       and:
-        - formula.status == "reading"
+        - 'formula.last_started != null && (formula.last_finished == null || formula.last_finished < formula.last_started)'
     order:
       - file.name
       - authors
@@ -131,7 +143,6 @@ views:
       - authors
       - authorable_kind
       - authorable_format
-      - formula.status
       - formula.last_started
       - formula.last_finished
   - type: table
@@ -146,7 +157,7 @@ views:
       file.name: 256
 ```
 
-A work is **reading** when its latest `started_on` is later than every `finished_on`, **finished** when it has a `finished_on` otherwise, and **unread** when it has neither.
+The `reading` view shows a work when its latest `started_on` is later than every `finished_on`. If you don't track reading dates, leave out that view, the two formulas and their columns.
 
 ### Property types
 
@@ -160,7 +171,7 @@ With Obsidian Sync, turn on **Installed community plugins**, **Active community 
 
 ## Install
 
-The plugin is not in Obsidian's community list. Build it and copy it into a vault:
+The plugin needs Obsidian 1.13 or later, and is not in Obsidian's community list. Build it and copy it into a vault:
 
 ```sh
 npm install
@@ -185,8 +196,8 @@ The code is layered, and lint enforces the boundaries:
 |---|---|
 | `src/domain/` | Pure rules: ISBNs, names, the shape of a note, image sizes, reading dates |
 | `src/catalogues/` | The book catalogues, behind an `Http` port. `catalogue.ts` names the sources and their order |
-| `src/workflows/` | What the plugin does, written against a `Notes` port |
-| `src/obsidian/` | The adapters: vault, network, the form. Only this folder and `src/main.ts` import `obsidian` |
+| `src/workflows/` | What the plugin does, written against a `Notes` port. `workflows.ts` is the one place that reads the settings |
+| `src/obsidian/` | The adapters: vault, network, the form, the settings screen. Only this folder and `src/main.ts` import `obsidian` |
 
 Nothing depends on Node, so the same bundle runs on the phone.
 

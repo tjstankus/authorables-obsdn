@@ -1,0 +1,61 @@
+import {
+  PluginSettingTab,
+  type App,
+  type Plugin,
+  type SettingDefinition,
+  type SettingDefinitionItem,
+} from 'obsidian';
+import { readSettings, type AuthorNoteStyle, type Settings } from '../domain/settings';
+
+type FolderSetting = 'authorablesFolder' | 'authorsFolder' | 'coversFolder';
+
+const AUTHOR_NOTE_LABELS: Readonly<Record<AuthorNoteStyle, string>> = {
+  person: 'A person who is an author (kind: person, person_kind: author)',
+  author: 'An author (kind: author)',
+};
+
+function folder(key: FolderSetting, name: string, desc: string): SettingDefinition<keyof Settings> {
+  return { name, desc, control: { type: 'folder', key } };
+}
+
+/**
+ * The settings screen. It only lists the settings and passes values through;
+ * what a setting may be is decided by `readSettings`.
+ */
+export class SettingsTab extends PluginSettingTab {
+  /**
+   * @param current the settings in force
+   * @param save keeps new settings and puts them into force
+   */
+  constructor(
+    app: App,
+    plugin: Plugin,
+    private readonly current: () => Settings,
+    private readonly save: (settings: Settings) => Promise<void>,
+  ) {
+    super(app, plugin);
+  }
+
+  override getSettingDefinitions(): SettingDefinitionItem<keyof Settings>[] {
+    return [
+      folder('authorablesFolder', 'Authorables folder', 'Where new authorable notes go.'),
+      folder('authorsFolder', 'Authors folder', 'Where a note is created for an author who has none.'),
+      folder('coversFolder', 'Covers folder', 'Where fetched cover images are saved.'),
+      {
+        name: 'Author notes',
+        desc: 'How a new author note is marked. Existing notes are left as they are.',
+        control: { type: 'dropdown', key: 'authorNotes', options: { ...AUTHOR_NOTE_LABELS } },
+      },
+    ];
+  }
+
+  override getControlValue(key: string): unknown {
+    const values: Readonly<Record<string, unknown>> = { ...this.current() };
+    return values[key];
+  }
+
+  /** A blank or unusable value falls back to its default, as `readSettings` decides. */
+  override setControlValue(key: string, value: unknown): Promise<void> {
+    return this.save(readSettings({ ...this.current(), [key]: value }));
+  }
+}

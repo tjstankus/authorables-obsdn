@@ -1,12 +1,15 @@
 import { splitName } from './authors';
 import type { NoteDraft } from './note';
 
+/** The table of an author's works, embedded from the vault's base file. */
+export const WORKS_BY_AUTHOR = '![[Authorables.base#this_author]]';
+
 /**
  * The sections under the heading for each kind of person (the `person_kind`
  * property). A kind with no entry gets no sections.
  */
 const KIND_SECTIONS: Readonly<Record<string, readonly string[]>> = {
-  author: ['![[Authorables.base#this_author]]'],
+  author: [WORKS_BY_AUTHOR],
 };
 
 export interface Person {

@@ -32,11 +32,12 @@ Dependencies point one way: `main.ts` → `obsidian/` → `workflows/` →
   per source in `sources/`; `catalogue.ts` names them and sets their order.
 - `src/workflows/` is what the plugin does, written against the `Notes` port:
   create an authorable, fetch a cover, mark a reading, prefill the form.
+  `workflows.ts` builds them from a vault's settings.
 - `src/obsidian/` holds the adapters (vault, network, the form). Only this
   folder and `src/main.ts` may import `obsidian`. It is outside the coverage
   gate, so keep it thin: no rules here.
-- `src/main.ts` is the composition root: it joins the catalogues, the vault
-  and the workflows, and names the folders.
+- `src/main.ts` is the composition root: it joins the catalogues, the vault,
+  the settings and the workflows.
 
 ## Patterns to copy
 
@@ -52,6 +53,15 @@ Dependencies point one way: `main.ts` → `obsidian/` → `workflows/` →
   among sources that serve cover art. A source that can answer with something
   that is not a cover (Google Books serves inside pages of a scan) goes in a
   later tier in `catalogue.ts`, asked only when the tier before found nothing.
+- **A setting is read in one place.** `domain/settings.ts` says what a
+  setting may be (`readSettings` repairs whatever a vault has stored), and
+  `workflows/workflows.ts` turns the settings into plain values and functions
+  that it hands to each workflow. No workflow sees a `Settings`. A setting
+  that picks between behaviours, like the author note style, is a table of
+  functions (`domain/authorNote.ts`) looked up once, never an `if` repeated
+  where the behaviour is used. A new setting is a field and default in
+  `settings.ts`, its use in `workflows.ts`, and a row in
+  `obsidian/settingsTab.ts`.
 - **A new kind or format** is one entry in `domain/kinds.ts` or
   `domain/formats.ts`; the form and the types follow from the list.
 - **Tests use the fakes in `test/fakes/`**, never the network or Obsidian. If

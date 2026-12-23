@@ -3,17 +3,14 @@ import { bookLookup, coverFinder } from './catalogues/catalogue';
 import type { Log } from './catalogues/http';
 import { EMPTY_FORM, type AuthorableForm } from './domain/authorable';
 import { localDay } from './domain/readings';
+import { DEFAULT_SETTINGS, readSettings, type Settings } from './domain/settings';
 import { AuthorableModal, type Submit } from './obsidian/authorableModal';
 import { requestUrlHttp } from './obsidian/requestUrlHttp';
+import { SettingsTab } from './obsidian/settingsTab';
 import { VaultNotes } from './obsidian/vaultNotes';
-import { CreateAuthorable } from './workflows/createAuthorable';
-import { FetchCover } from './workflows/fetchCover';
-import { MarkReading } from './workflows/markReading';
 import type { Action, NoteAtHand, Notify } from './workflows/notes';
 import { PrefillForm } from './workflows/prefillForm';
-
-/** Where each kind of file goes in the vault. */
-const FOLDERS = { authorables: 'authorables', people: 'people', attachments: 'attachments' };
+import { workflowsFor, type Ports, type Workflows } from './workflows/workflows';
 
 const notify: Notify = (message) => {
   new Notice(message);
@@ -24,25 +21,31 @@ const log: Log = (line) => {
 };
 
 /**
- * The composition root: builds the workflows from the catalogues and the
- * vault, and hands them to Obsidian. Which catalogues are asked, and in what
- * order, is decided in catalogues/catalogue.ts.
+ * The composition root: builds the workflows from the catalogues, the vault
+ * and the vault's settings, and hands them to Obsidian. Which catalogues are
+ * asked is decided in catalogues/catalogue.ts; what the settings change is
+ * decided in workflows/workflows.ts.
  */
 export default class AuthorablesPlugin extends Plugin {
-  override onload(): void {
-    const http = requestUrlHttp;
-    const notes = new VaultNotes(this.app);
-    const covers = coverFinder(http, log);
-    const prefill = new PrefillForm(bookLookup(http, log));
-    const createAuthorable = new CreateAuthorable(notes, FOLDERS);
-    const fetchCover = new FetchCover(covers, notes, FOLDERS.attachments, notify);
-    const markReading = new MarkReading(notes, () => localDay(new Date()), notify);
+  private readonly ports: Ports = {
+    notes: new VaultNotes(this.app),
+    covers: coverFinder(requestUrlHttp, log),
+    today: () => localDay(new Date()),
+    notify,
+  };
+  private inForce: Settings = DEFAULT_SETTINGS;
+  /** Rebuilt whenever the settings change, so always read it at the time of use. */
+  private workflows: Workflows = workflowsFor(this.inForce, this.ports);
+
+  override async onload(): Promise<void> {
+    this.apply(readSettings(await this.loadData()));
+    const prefill = new PrefillForm(bookLookup(requestUrlHttp, log));
 
     const submit: Submit = async (authorable) => {
-      const created = await createAuthorable.call(authorable);
+      const created = await this.workflows.createAuthorable.call(authorable);
       if (!created.ok) return created.error;
 
-      void fetchCover.for(created.value)?.();
+      void this.workflows.fetchCover.for(created.value)?.();
       return null;
     };
     const openForm = (form: AuthorableForm): void => {
@@ -56,12 +59,25 @@ export default class AuthorablesPlugin extends Plugin {
         openForm(EMPTY_FORM);
       },
     });
-    this.addNoteCommand('fetch-cover', 'Fetch cover', (note) => fetchCover.for(note));
+    this.addNoteCommand('fetch-cover', 'Fetch cover', (note) =>
+      this.workflows.fetchCover.for(note),
+    );
     this.addNoteCommand('start-reading', 'Start reading', (note) =>
-      markReading.for(note, 'started_on'),
+      this.workflows.markReading.for(note, 'started_on'),
     );
     this.addNoteCommand('finish-reading', 'Finish reading', (note) =>
-      markReading.for(note, 'finished_on'),
+      this.workflows.markReading.for(note, 'finished_on'),
+    );
+    this.addSettingTab(
+      new SettingsTab(
+        this.app,
+        this,
+        () => this.inForce,
+        async (settings) => {
+          this.apply(settings);
+          await this.saveData(settings);
+        },
+      ),
     );
 
     // obsidian://authorable?isbn=<digits>, as the "Scan book" Shortcut opens.
@@ -76,6 +92,12 @@ export default class AuthorablesPlugin extends Plugin {
         })
         .catch(report);
     });
+  }
+
+  /** Puts settings into force. */
+  private apply(settings: Settings): void {
+    this.inForce = settings;
+    this.workflows = workflowsFor(settings, this.ports);
   }
 
   /**
