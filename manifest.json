@@ -1,0 +1,9 @@
+{
+  "id": "authorables",
+  "name": "Authorables",
+  "version": "0.1.0",
+  "minAppVersion": "1.9.10",
+  "description": "Create authorable notes with their authors and covers, by hand or from a scanned ISBN.",
+  "author": "tjs",
+  "isDesktopOnly": false
+}
