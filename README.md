@@ -43,7 +43,7 @@ Kinds: `article`, `autobiography`, `biography`, `clipping`, `essay`, `essay_coll
 
 Formats: `kindle`, `ebook`, `paperback`, `hardcover`.
 
-An author's note has `first_name` and `last_name`, and embeds a table of that author's works from `authorables.base` (see [Vault setup](#vault-setup)). It is marked `kind: person` with `person_kind: author`, or simply `kind: author`, depending on a [setting](#settings).
+An author's note has `first_name` and `last_name`, and embeds a table of that author's works from `authorables.base` (see [Vault setup](#vault-setup)). It is marked `kind: person` and `person_kind: author` unless the [settings](#settings) give it other properties, such as a plain `kind: author`.
 
 The folder names above are the defaults; each can be changed in the settings.
 
@@ -90,10 +90,10 @@ Each vault has its own, under Settings → Authorables.
 | Authorables folder | `authorables` | Where new authorable notes go |
 | Authors folder | `people` | Where a note is created for an author who has none |
 | Covers folder | `attachments` | Where fetched cover images are saved |
-| Author notes | A person who is an author | How a new author note is marked: `kind: person` with `person_kind: author`, or `kind: author` |
+| Author note properties | `kind: person` and `person_kind: author` | The properties that mark a new author note, one per line as `key: value`. First and last name are added after them. Clear the box to get the defaults back |
 | Authorable kinds | The fifteen kinds listed above | What the form offers as the kind of an authorable. One per line, in the order to offer them; clear the list to get the defaults back |
 
-The defaults suit a vault where authors sit among other people. For a vault that holds only books and their authors, `authors`, `covers` and `kind: author` read better.
+The defaults suit a vault where authors sit among other people. For a vault that holds only books and their authors, `authors`, `covers` and a single `kind: author` property read better.
 
 The plugin creates a folder the first time it needs it. Changing a setting affects new notes only: removing a kind from the list leaves notes of that kind as they are.
 

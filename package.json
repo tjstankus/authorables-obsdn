@@ -1,6 +1,6 @@
 {
   "name": "authorables",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Create authorable notes with their authors and covers, by hand or from a scanned ISBN.",
   "type": "module",

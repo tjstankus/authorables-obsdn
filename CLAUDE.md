@@ -57,10 +57,12 @@ Dependencies point one way: `main.ts` → `obsidian/` → `workflows/` →
   setting may be (`readSettings` repairs whatever a vault has stored), and
   `workflows/workflows.ts` turns the settings into plain values and functions
   that it hands to each workflow. No workflow sees a `Settings`. (The form is
-  handed the vault's kinds by `main.ts`, the same way.) A setting
-  that picks between behaviours, like the author note style, is a table of
-  functions (`domain/authorNote.ts`) looked up once, never an `if` repeated
-  where the behaviour is used. A new setting is a field and default in
+  handed the vault's kinds by `main.ts`, the same way.) Prefer a setting that
+  is data a rule can use, like the author note properties, over one that
+  picks between hard-coded behaviours. A setting edited as text (a list, or
+  properties) has a reader that takes it as stored or as typed, and a writer
+  to text, side by side in the domain; `settingsAsText` and `readSettings`
+  must read each other's output. A new setting is a field and default in
   `settings.ts`, its use in `workflows.ts`, and a row in
   `obsidian/settingsTab.ts`.
 - **Kinds are a vault's own list** (the `authorableKinds` setting);

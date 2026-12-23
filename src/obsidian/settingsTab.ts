@@ -5,19 +5,10 @@ import {
   type SettingDefinition,
   type SettingDefinitionItem,
 } from 'obsidian';
-import {
-  readSettings,
-  settingsAsText,
-  type AuthorNoteStyle,
-  type Settings,
-} from '../domain/settings';
+import { authorMarksProblem } from '../domain/authorNote';
+import { readSettings, settingsAsText, type Settings } from '../domain/settings';
 
 type FolderSetting = 'authorablesFolder' | 'authorsFolder' | 'coversFolder';
-
-const AUTHOR_NOTE_LABELS: Readonly<Record<AuthorNoteStyle, string>> = {
-  person: 'A person who is an author (kind: person, person_kind: author)',
-  author: 'An author (kind: author)',
-};
 
 function folder(key: FolderSetting, name: string, desc: string): SettingDefinition<keyof Settings> {
   return { name, desc, control: { type: 'folder', key } };
@@ -47,9 +38,14 @@ export class SettingsTab extends PluginSettingTab {
       folder('authorsFolder', 'Authors folder', 'Where a note is created for an author who has none.'),
       folder('coversFolder', 'Covers folder', 'Where fetched cover images are saved.'),
       {
-        name: 'Author notes',
-        desc: 'How a new author note is marked. Existing notes are left as they are.',
-        control: { type: 'dropdown', key: 'authorNotes', options: { ...AUTHOR_NOTE_LABELS } },
+        name: 'Author note properties',
+        desc: 'The properties that mark a new author note, one per line as key: value. First and last name are added after them. Clear the box to get the defaults back.',
+        control: {
+          type: 'textarea',
+          key: 'authorNoteProperties',
+          rows: 4,
+          validate: (typed) => authorMarksProblem(typed) ?? undefined,
+        },
       },
       {
         name: 'Authorable kinds',

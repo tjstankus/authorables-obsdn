@@ -10,7 +10,7 @@ describe('readSettings', () => {
       authorablesFolder: 'authorables',
       authorsFolder: 'people',
       coversFolder: 'attachments',
-      authorNotes: 'person',
+      authorNoteProperties: { kind: 'person', person_kind: 'author' },
       authorableKinds: DEFAULT_AUTHORABLE_KINDS,
     });
   });
@@ -20,7 +20,7 @@ describe('readSettings', () => {
       authorablesFolder: 'books',
       authorsFolder: 'authors',
       coversFolder: 'covers',
-      authorNotes: 'author',
+      authorNoteProperties: { kind: 'author' },
       authorableKinds: ['novel', 'memoir'],
     };
 
@@ -44,9 +44,20 @@ describe('readSettings', () => {
     );
   });
 
-  it('takes the default for an author note style it does not know', () => {
-    expect(readSettings({ authorNotes: 'editor' }).authorNotes).toBe('person');
-    expect(readSettings({ authorNotes: null }).authorNotes).toBe('person');
+  it('reads the author note properties as stored, or as typed one per line', () => {
+    expect(readSettings({ authorNoteProperties: { kind: 'author' } }).authorNoteProperties).toEqual({
+      kind: 'author',
+    });
+    expect(readSettings({ authorNoteProperties: 'kind: author\n' }).authorNoteProperties).toEqual({
+      kind: 'author',
+    });
+  });
+
+  it('takes the default author note properties when the box is cleared', () => {
+    expect(readSettings({ authorNoteProperties: '' }).authorNoteProperties).toEqual({
+      kind: 'person',
+      person_kind: 'author',
+    });
   });
 
   it('reads the kinds as stored, or as typed one per line', () => {
@@ -78,7 +89,7 @@ describe('settingsAsText', () => {
       authorablesFolder: 'authorables',
       authorsFolder: 'authors',
       coversFolder: 'attachments',
-      authorNotes: 'person',
+      authorNoteProperties: 'kind: person\nperson_kind: author',
       authorableKinds: 'novel\nmemoir',
     });
   });

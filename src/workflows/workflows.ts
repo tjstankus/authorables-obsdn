@@ -1,4 +1,4 @@
-import { AUTHOR_NOTES } from '../domain/authorNote';
+import { authorNote } from '../domain/authorNote';
 import type { Settings } from '../domain/settings';
 import { CreateAuthorable } from './createAuthorable';
 import { FetchCover, type Covers } from './fetchCover';
@@ -27,10 +27,9 @@ export interface Ports {
  * write an author's note, and knows nothing of where they came from.
  */
 export function workflowsFor(settings: Settings, ports: Ports): Workflows {
-  const authorNote = AUTHOR_NOTES[settings.authorNotes];
   return {
     createAuthorable: new CreateAuthorable(ports.notes, settings.authorablesFolder, (name) =>
-      authorNote(name, settings.authorsFolder),
+      authorNote(name, settings.authorsFolder, settings.authorNoteProperties),
     ),
     fetchCover: new FetchCover(ports.covers, ports.notes, settings.coversFolder, ports.notify),
     markReading: new MarkReading(ports.notes, ports.today, ports.notify),

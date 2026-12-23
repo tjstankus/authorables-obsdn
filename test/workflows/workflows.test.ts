@@ -20,7 +20,7 @@ const LIBRARY: Settings = {
   authorablesFolder: 'books',
   authorsFolder: 'authors',
   coversFolder: 'covers',
-  authorNotes: 'author',
+  authorNoteProperties: { kind: 'author' },
   authorableKinds: ['novel'],
 };
 

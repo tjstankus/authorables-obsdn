@@ -1,9 +1,10 @@
+import {
+  authorMarksAsText,
+  DEFAULT_AUTHOR_MARKS,
+  readAuthorMarks,
+  type AuthorMarks,
+} from './authorNote';
 import { DEFAULT_AUTHORABLE_KINDS, readKinds } from './kinds';
-
-/** The ways an author's note can be marked. */
-export const AUTHOR_NOTE_STYLES = ['person', 'author'] as const;
-
-export type AuthorNoteStyle = (typeof AUTHOR_NOTE_STYLES)[number];
 
 /** What a vault can choose about how the plugin files its notes. */
 export interface Settings {
@@ -13,8 +14,8 @@ export interface Settings {
   readonly authorsFolder: string;
   /** Where cover images go. */
   readonly coversFolder: string;
-  /** How an author's note is marked. */
-  readonly authorNotes: AuthorNoteStyle;
+  /** The properties that mark a new author's note. */
+  readonly authorNoteProperties: AuthorMarks;
   /** The kinds the form offers for an authorable, in order. */
   readonly authorableKinds: readonly string[];
 }
@@ -23,7 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   authorablesFolder: 'authorables',
   authorsFolder: 'people',
   coversFolder: 'attachments',
-  authorNotes: 'person',
+  authorNoteProperties: DEFAULT_AUTHOR_MARKS,
   authorableKinds: DEFAULT_AUTHORABLE_KINDS,
 };
 
@@ -31,10 +32,6 @@ export const DEFAULT_SETTINGS: Settings = {
 function folder(stored: unknown, fallback: string): string {
   const name = typeof stored === 'string' ? stored.trim().replace(/^\/+|\/+$/g, '') : '';
   return name || fallback;
-}
-
-function authorNoteStyle(stored: unknown): AuthorNoteStyle {
-  return AUTHOR_NOTE_STYLES.find((style) => style === stored) ?? DEFAULT_SETTINGS.authorNotes;
 }
 
 /**
@@ -48,15 +45,20 @@ export function readSettings(stored: unknown): Settings {
     authorablesFolder: folder(values.authorablesFolder, DEFAULT_SETTINGS.authorablesFolder),
     authorsFolder: folder(values.authorsFolder, DEFAULT_SETTINGS.authorsFolder),
     coversFolder: folder(values.coversFolder, DEFAULT_SETTINGS.coversFolder),
-    authorNotes: authorNoteStyle(values.authorNotes),
+    authorNoteProperties: readAuthorMarks(values.authorNoteProperties),
     authorableKinds: readKinds(values.authorableKinds),
   };
 }
 
 /**
- * Each setting as the text someone edits: a list is one entry per line.
- * `readSettings` reads this form back, as well as the stored one.
+ * Each setting as the text someone edits: a list is one entry per line, and
+ * properties are one `key: value` per line. `readSettings` reads this form
+ * back, as well as the stored one.
  */
 export function settingsAsText(settings: Settings): Readonly<Record<keyof Settings, string>> {
-  return { ...settings, authorableKinds: settings.authorableKinds.join('\n') };
+  return {
+    ...settings,
+    authorNoteProperties: authorMarksAsText(settings.authorNoteProperties),
+    authorableKinds: settings.authorableKinds.join('\n'),
+  };
 }
