@@ -56,14 +56,17 @@ Dependencies point one way: `main.ts` → `obsidian/` → `workflows/` →
 - **A setting is read in one place.** `domain/settings.ts` says what a
   setting may be (`readSettings` repairs whatever a vault has stored), and
   `workflows/workflows.ts` turns the settings into plain values and functions
-  that it hands to each workflow. No workflow sees a `Settings`. A setting
+  that it hands to each workflow. No workflow sees a `Settings`. (The form is
+  handed the vault's kinds by `main.ts`, the same way.) A setting
   that picks between behaviours, like the author note style, is a table of
   functions (`domain/authorNote.ts`) looked up once, never an `if` repeated
   where the behaviour is used. A new setting is a field and default in
   `settings.ts`, its use in `workflows.ts`, and a row in
   `obsidian/settingsTab.ts`.
-- **A new kind or format** is one entry in `domain/kinds.ts` or
-  `domain/formats.ts`; the form and the types follow from the list.
+- **Kinds are a vault's own list** (the `authorableKinds` setting);
+  `domain/kinds.ts` holds the defaults and reads a list as stored or as typed.
+  **A new format** is one entry in `domain/formats.ts`; the form and the types
+  follow from the list.
 - **Tests use the fakes in `test/fakes/`**, never the network or Obsidian. If
   a test needs elaborate setup, the production code is the problem.
 

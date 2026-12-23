@@ -6,7 +6,6 @@ import {
   type FormErrors,
 } from '../domain/authorable';
 import { AUTHORABLE_FORMATS } from '../domain/formats';
-import { AUTHORABLE_KINDS } from '../domain/kinds';
 
 /** Makes the authorable. Answers what is wrong with it, or null once it is made. */
 export type Submit = (authorable: Authorable) => Promise<FormErrors | null>;
@@ -25,9 +24,11 @@ export class AuthorableModal extends Modal {
   private form: AuthorableForm;
   private readonly rows = new Map<string, Row>();
 
+  /** @param kinds the kinds of authorable to offer, in order */
   constructor(
     app: App,
     initial: AuthorableForm,
+    private readonly kinds: readonly string[],
     private readonly submit: Submit,
   ) {
     super(app);
@@ -39,7 +40,7 @@ export class AuthorableModal extends Modal {
     this.textField('title', 'Title', 'Required');
     this.textField('subtitle', 'Subtitle');
     this.textField('authors', 'Authors', 'Comma-separated');
-    this.choiceField('kind', 'Kind', AUTHORABLE_KINDS);
+    this.choiceField('kind', 'Kind', this.kinds);
     this.choiceField('format', 'Format', AUTHORABLE_FORMATS);
     this.textField('isbn10', 'ISBN-10');
     this.textField('isbn13', 'ISBN-13');

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_SETTINGS, readSettings } from '../../src/domain/settings';
+import { DEFAULT_AUTHORABLE_KINDS } from '../../src/domain/kinds';
+import { DEFAULT_SETTINGS, readSettings, settingsAsText } from '../../src/domain/settings';
 
 describe('readSettings', () => {
   it('is the defaults for a vault that has stored nothing', () => {
@@ -10,6 +11,7 @@ describe('readSettings', () => {
       authorsFolder: 'people',
       coversFolder: 'attachments',
       authorNotes: 'person',
+      authorableKinds: DEFAULT_AUTHORABLE_KINDS,
     });
   });
 
@@ -19,6 +21,7 @@ describe('readSettings', () => {
       authorsFolder: 'authors',
       coversFolder: 'covers',
       authorNotes: 'author',
+      authorableKinds: ['novel', 'memoir'],
     };
 
     expect(readSettings(stored)).toEqual(stored);
@@ -46,8 +49,41 @@ describe('readSettings', () => {
     expect(readSettings({ authorNotes: null }).authorNotes).toBe('person');
   });
 
+  it('reads the kinds as stored, or as typed one per line', () => {
+    expect(readSettings({ authorableKinds: ['novel', 'memoir'] }).authorableKinds).toEqual([
+      'novel',
+      'memoir',
+    ]);
+    expect(readSettings({ authorableKinds: 'novel\n memoir \n' }).authorableKinds).toEqual([
+      'novel',
+      'memoir',
+    ]);
+  });
+
+  it('takes the default kinds when the list is cleared', () => {
+    expect(readSettings({ authorableKinds: '' }).authorableKinds).toEqual(DEFAULT_AUTHORABLE_KINDS);
+  });
+
   it('ignores what it has no use for', () => {
     expect(readSettings({ theme: 'dark' })).toEqual(DEFAULT_SETTINGS);
     expect(readSettings('not an object')).toEqual(DEFAULT_SETTINGS);
+  });
+});
+
+describe('settingsAsText', () => {
+  const settings = readSettings({ authorsFolder: 'authors', authorableKinds: ['novel', 'memoir'] });
+
+  it('shows each setting as the text someone edits, a list one entry per line', () => {
+    expect(settingsAsText(settings)).toEqual({
+      authorablesFolder: 'authorables',
+      authorsFolder: 'authors',
+      coversFolder: 'attachments',
+      authorNotes: 'person',
+      authorableKinds: 'novel\nmemoir',
+    });
+  });
+
+  it('reads back as the same settings', () => {
+    expect(readSettings(settingsAsText(settings))).toEqual(settings);
   });
 });

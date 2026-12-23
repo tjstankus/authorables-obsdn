@@ -49,7 +49,7 @@ export default class AuthorablesPlugin extends Plugin {
       return null;
     };
     const openForm = (form: AuthorableForm): void => {
-      new AuthorableModal(this.app, form, submit).open();
+      new AuthorableModal(this.app, form, this.inForce.authorableKinds, submit).open();
     };
 
     this.addCommand({

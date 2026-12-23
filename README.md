@@ -39,7 +39,7 @@ finished_on:
 # Gilead
 ```
 
-Kinds: `article`, `clipping`, `essay`, `essay_collection`, `nonfiction`, `novel`, `novella`, `play`, `poem`, `short_story`, `short_story_collection`, `writing_craft`.
+Kinds: `article`, `autobiography`, `biography`, `clipping`, `essay`, `essay_collection`, `memoir`, `nonfiction`, `novel`, `novella`, `play`, `poem`, `short_story`, `short_story_collection`, `writing_craft`. The list can be changed in the [settings](#settings).
 
 Formats: `kindle`, `ebook`, `paperback`, `hardcover`.
 
@@ -91,10 +91,11 @@ Each vault has its own, under Settings → Authorables.
 | Authors folder | `people` | Where a note is created for an author who has none |
 | Covers folder | `attachments` | Where fetched cover images are saved |
 | Author notes | A person who is an author | How a new author note is marked: `kind: person` with `person_kind: author`, or `kind: author` |
+| Authorable kinds | The fifteen kinds listed above | What the form offers as the kind of an authorable. One per line, in the order to offer them; clear the list to get the defaults back |
 
 The defaults suit a vault where authors sit among other people. For a vault that holds only books and their authors, `authors`, `covers` and `kind: author` read better.
 
-The plugin creates a folder the first time it needs it. Changing a setting affects new notes only.
+The plugin creates a folder the first time it needs it. Changing a setting affects new notes only: removing a kind from the list leaves notes of that kind as they are.
 
 ## Vault setup
 

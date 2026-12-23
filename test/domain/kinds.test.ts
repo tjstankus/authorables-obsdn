@@ -1,14 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { AUTHORABLE_FORMATS } from '../../src/domain/formats';
-import { AUTHORABLE_KINDS } from '../../src/domain/kinds';
+import { DEFAULT_AUTHORABLE_KINDS, readKinds } from '../../src/domain/kinds';
 
-describe('the kinds of authorable', () => {
-  it('are the ones the Org workflow has, in its order', () => {
-    expect(AUTHORABLE_KINDS).toEqual([
+describe('the default kinds of authorable', () => {
+  it('are these, in alphabetical order', () => {
+    expect(DEFAULT_AUTHORABLE_KINDS).toEqual([
       'article',
+      'autobiography',
+      'biography',
       'clipping',
       'essay',
       'essay_collection',
+      'memoir',
       'nonfiction',
       'novel',
       'novella',
@@ -18,6 +21,40 @@ describe('the kinds of authorable', () => {
       'short_story_collection',
       'writing_craft',
     ]);
+  });
+});
+
+describe('readKinds', () => {
+  it('takes a stored list as it is', () => {
+    expect(readKinds(['novel', 'memoir'])).toEqual(['novel', 'memoir']);
+  });
+
+  it('reads typed text one kind per line, in the order typed', () => {
+    expect(readKinds('poem\nnovel\nmemoir')).toEqual(['poem', 'novel', 'memoir']);
+  });
+
+  it('reads comma-separated text too', () => {
+    expect(readKinds('poem, novel,memoir')).toEqual(['poem', 'novel', 'memoir']);
+  });
+
+  it('trims each kind and drops blanks', () => {
+    expect(readKinds('  novel \n\n   \n memoir\n')).toEqual(['novel', 'memoir']);
+    expect(readKinds([' novel ', ''])).toEqual(['novel']);
+  });
+
+  it('keeps a repeated kind once, where it first appears', () => {
+    expect(readKinds('novel\nmemoir\nnovel')).toEqual(['novel', 'memoir']);
+  });
+
+  it('drops what is not text', () => {
+    expect(readKinds(['novel', 7, null, ['memoir']])).toEqual(['novel']);
+  });
+
+  it('is the defaults when nothing usable is left', () => {
+    expect(readKinds('')).toBe(DEFAULT_AUTHORABLE_KINDS);
+    expect(readKinds([])).toBe(DEFAULT_AUTHORABLE_KINDS);
+    expect(readKinds(undefined)).toBe(DEFAULT_AUTHORABLE_KINDS);
+    expect(readKinds({ novel: true })).toBe(DEFAULT_AUTHORABLE_KINDS);
   });
 });
 

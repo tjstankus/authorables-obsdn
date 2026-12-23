@@ -21,6 +21,7 @@ const LIBRARY: Settings = {
   authorsFolder: 'authors',
   coversFolder: 'covers',
   authorNotes: 'author',
+  authorableKinds: ['novel'],
 };
 
 describe('workflowsFor', () => {

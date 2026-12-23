@@ -5,7 +5,12 @@ import {
   type SettingDefinition,
   type SettingDefinitionItem,
 } from 'obsidian';
-import { readSettings, type AuthorNoteStyle, type Settings } from '../domain/settings';
+import {
+  readSettings,
+  settingsAsText,
+  type AuthorNoteStyle,
+  type Settings,
+} from '../domain/settings';
 
 type FolderSetting = 'authorablesFolder' | 'authorsFolder' | 'coversFolder';
 
@@ -46,11 +51,16 @@ export class SettingsTab extends PluginSettingTab {
         desc: 'How a new author note is marked. Existing notes are left as they are.',
         control: { type: 'dropdown', key: 'authorNotes', options: { ...AUTHOR_NOTE_LABELS } },
       },
+      {
+        name: 'Authorable kinds',
+        desc: 'What the form offers as the kind of an authorable, one per line, in this order. Clear the list to get the defaults back.',
+        control: { type: 'textarea', key: 'authorableKinds', rows: 16 },
+      },
     ];
   }
 
   override getControlValue(key: string): unknown {
-    const values: Readonly<Record<string, unknown>> = { ...this.current() };
+    const values: Readonly<Record<string, string>> = settingsAsText(this.current());
     return values[key];
   }
 

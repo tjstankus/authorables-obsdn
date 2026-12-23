@@ -2,7 +2,6 @@ import { parseAuthors } from './authors';
 import type { AuthorableFormat } from './formats';
 import { parseIsbn, type Isbn } from './isbn';
 import { resolveIsbns, type IsbnFieldErrors, type IsbnFields } from './isbnFields';
-import type { AuthorableKind } from './kinds';
 import { safeNoteName, titleCase } from './names';
 import { wikilink, type NoteDraft, type ReadProperties } from './note';
 import { both, err, ok, type Result } from './result';
@@ -16,7 +15,8 @@ export interface AuthorableForm extends IsbnFields {
   readonly subtitle: string;
   /** Comma-separated names. */
   readonly authors: string;
-  readonly kind: AuthorableKind | '';
+  /** One of the vault's kinds, or blank. */
+  readonly kind: string;
   readonly format: AuthorableFormat | '';
 }
 
@@ -36,7 +36,7 @@ export interface Authorable {
   readonly subtitle: string | null;
   /** Each safe to use as a note name. */
   readonly authors: readonly string[];
-  readonly kind: AuthorableKind | null;
+  readonly kind: string | null;
   readonly format: AuthorableFormat | null;
   readonly isbn13: string | null;
   readonly isbn10: string | null;
