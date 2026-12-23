@@ -11,7 +11,7 @@ describe('an author note in the person style', () => {
         first_name: 'Brian',
         last_name: 'Dillon',
       },
-      body: '\n# Brian Dillon\n\n![[Authorables.base#this_author]]\n',
+      body: '\n# Brian Dillon\n\n![[authorables.base#this_author]]\n',
     });
   });
 });
@@ -25,7 +25,7 @@ describe('an author note in the author style', () => {
         first_name: 'Brian',
         last_name: 'Dillon',
       },
-      body: '\n# Brian Dillon\n\n![[Authorables.base#this_author]]\n',
+      body: '\n# Brian Dillon\n\n![[authorables.base#this_author]]\n',
     });
   });
 

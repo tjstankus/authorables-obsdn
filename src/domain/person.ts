@@ -2,7 +2,7 @@ import { splitName } from './authors';
 import type { NoteDraft } from './note';
 
 /** The table of an author's works, embedded from the vault's base file. */
-export const WORKS_BY_AUTHOR = '![[Authorables.base#this_author]]';
+export const WORKS_BY_AUTHOR = '![[authorables.base#this_author]]';
 
 /**
  * The sections under the heading for each kind of person (the `person_kind`

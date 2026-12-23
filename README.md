@@ -43,7 +43,7 @@ Kinds: `article`, `clipping`, `essay`, `essay_collection`, `nonfiction`, `novel`
 
 Formats: `kindle`, `ebook`, `paperback`, `hardcover`.
 
-An author's note has `first_name` and `last_name`, and embeds a table of that author's works from `Authorables.base` (see [Vault setup](#vault-setup)). It is marked `kind: person` with `person_kind: author`, or simply `kind: author`, depending on a [setting](#settings).
+An author's note has `first_name` and `last_name`, and embeds a table of that author's works from `authorables.base` (see [Vault setup](#vault-setup)). It is marked `kind: person` with `person_kind: author`, or simply `kind: author`, depending on a [setting](#settings).
 
 The folder names above are the defaults; each can be changed in the settings.
 
@@ -98,9 +98,9 @@ The plugin creates a folder the first time it needs it. Changing a setting affec
 
 ## Vault setup
 
-### `Authorables.base`
+### `authorables.base`
 
-Author notes embed the `this_author` view of a base named `Authorables.base`, so put this file at the root of the vault. It also gives you a wall of covers, what you are reading now, and a table of everything.
+Author notes embed the `this_author` view of a base named `authorables.base`, so put this file at the root of the vault. It also gives you a wall of covers, what you are reading now, and a table of everything.
 
 ```yaml
 filters:
